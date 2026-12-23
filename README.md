@@ -266,7 +266,7 @@ Deployment keys ship inside your app, so treat them as public. Anyone who has on
 
 ## Status
 
-This is an early release. The server, the CLI and the core logic of all three SDKs have automated tests, and those run in CI on every push. Some parts haven't been through a real app yet:
+This is an early release. The server, the CLI and the core logic of all three SDKs have automated tests. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to run them. Some parts haven't been through a real app yet:
 
 - The React Native native modules compile against React Native 0.76 on Android. Nobody has tried the iOS module or the restart behaviour on a device yet.
 - Every update downloads the whole package. CodePush could send only the files that changed.
