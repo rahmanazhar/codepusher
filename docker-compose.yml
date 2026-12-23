@@ -1,0 +1,14 @@
+services:
+  codepusher:
+    build: ./server
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # The address devices use to reach this server. Download links are built from it.
+      CODEPUSHER_PUBLIC_URL: http://localhost:3000
+    volumes:
+      - codepusher-data:/data
+
+volumes:
+  codepusher-data:

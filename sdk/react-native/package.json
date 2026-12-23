@@ -1,0 +1,20 @@
+{
+  "name": "react-native-codepusher",
+  "version": "0.1.0",
+  "description": "React Native client for a self-hosted codepusher server",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "license": "MIT",
+  "files": [
+    "src",
+    "android",
+    "ios",
+    "CodePusherReactNative.podspec"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "peerDependencies": {
+    "react-native": ">=0.71"
+  }
+}

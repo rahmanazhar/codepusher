@@ -1,0 +1,42 @@
+def safeExtGet(prop, fallback) {
+    rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+}
+
+apply plugin: "com.android.library"
+apply plugin: "kotlin-android"
+
+android {
+    namespace "io.github.rahmanazhar.codepusher.reactnative"
+    compileSdkVersion safeExtGet("compileSdkVersion", 35)
+
+    defaultConfig {
+        minSdkVersion safeExtGet("minSdkVersion", 24)
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    sourceSets {
+        main {
+            // The core SDK sits next to this package in the codepusher repository.
+            // canonicalFile follows the symlink npm makes for a local install.
+            java.srcDirs += new File(projectDir.canonicalFile, "../../android/src/main/kotlin")
+        }
+    }
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    // The React Native Gradle plugin in the app picks the version.
+    implementation "com.facebook.react:react-android"
+}
