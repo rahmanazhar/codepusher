@@ -1,0 +1,54 @@
+# Runs the same checks as .github/workflows/ci.yml.
+
+server-cli:
+  image: node:24
+  script:
+    - (cd server && npm ci && npm test)
+    - (cd cli && npm ci && npm test)
+    - (cd sdk/react-native && npm test)
+
+# Kaniko builds the image without a privileged runner, which Docker-in-Docker would need.
+docker-image:
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  script:
+    - /kaniko/executor --context "$CI_PROJECT_DIR/server" --dockerfile "$CI_PROJECT_DIR/server/Dockerfile" --no-push
+
+flutter-sdk:
+  image: dart:stable
+  script:
+    - cd sdk/flutter
+    - dart pub get
+    - dart analyze
+    - dart test
+
+android-sdk:
+  image: eclipse-temurin:17-jdk
+  variables:
+    ANDROID_HOME: $CI_PROJECT_DIR/.android-sdk
+    GRADLE_USER_HOME: $CI_PROJECT_DIR/.gradle-home
+  cache:
+    key: android
+    paths:
+      - .android-sdk
+      - .gradle-home
+  script:
+    # The image has no Android SDK. The command line tools are kept in the cache after the first run.
+    - |
+      if [ ! -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
+        command -v unzip >/dev/null || (apt-get update -qq && apt-get install -y -qq unzip >/dev/null)
+        curl -fsSL -o /tmp/tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+        mkdir -p "$ANDROID_HOME/cmdline-tools"
+        unzip -q /tmp/tools.zip -d "$ANDROID_HOME/cmdline-tools"
+        mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+      fi
+    - yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+    - cd sdk/android
+    # shortcut: aapt2 has no Linux arm64 build, so resource checks are skipped here. The library has no resources yet, and GitHub CI still runs the check.
+    - ./gradlew test assembleRelease -x verifyReleaseResources --no-daemon
+
+ios-sdk:
+  image: swift:6.0-jammy
+  script:
+    - swift test
